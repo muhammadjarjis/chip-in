@@ -14,7 +14,7 @@ export function HostStep({
 }: {
   source: 'paper' | 'online'
   onBack: () => void
-  onCreate: (host: { hostName: string; payTo: string | null; mode: SplitMode }) => Promise<void>
+  onCreate: (host: { hostName: string; payTo: string | null; mode: SplitMode }) => Promise<{ ok: false; message: string }>
 }) {
   // Rendered only after user interaction, so localStorage is available.
   const [hostName, setHostName] = useState(() => localStorage.getItem(NAME_KEY) ?? '')
@@ -31,7 +31,8 @@ export function HostStep({
         localStorage.setItem(NAME_KEY, hostName.trim())
         startTransition(async () => {
           try {
-            await onCreate({ hostName, payTo: payTo || null, mode: equalDelivery ? 'delivery_equal' : 'proportional' })
+            const res = await onCreate({ hostName, payTo: payTo || null, mode: equalDelivery ? 'delivery_equal' : 'proportional' })
+            setError(res.message) // reached only when the server refused; success redirects
           } catch (err) {
             unstable_rethrow(err) // let the server action's redirect through
             setError('Gagal bikin link. Coba lagi.')
