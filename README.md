@@ -47,10 +47,10 @@ Eval pada 41 struk: 40 struk toko dan kafe Indonesia dari dataset [CORD v2](http
 
 | Model | Total cocok | Item benar | Latensi | Biaya per struk |
 |---|---:|---:|---:|---:|
-| `google/gemini-2.5-flash-lite` | 83% | 77% | 6,0 dtk | Rp4,8 |
+| `google/gemini-2.5-flash-lite` | 98% | 80% | 7,7 dtk | Rp4,9 |
 | `meta/muse-ember` | 95% | 85% | 19,8 dtk | Rp17,1 |
 
-- Hampir semua total yang meleset di `gemini-2.5-flash-lite` terjadi karena uang tunai yang diserahkan (misalnya Rp50.000) terbaca sebagai total. Cek aritmetika menandai kasus ini, lalu model cadangan dipanggil dan host melihat peringatan di langkah review.
+- Sebelum instruksi `totalPaid` dipertegas, `gemini-2.5-flash-lite` hanya 83% total cocok. Hampir semua kesalahannya: uang tunai yang diserahkan (misalnya Rp50.000) terbaca sebagai total. Setelah instruksi menyebut baris TOTAL secara eksplisit dan melarang CASH/TUNAI/KEMBALI, angkanya naik ke 98%. Angka `muse-ember` masih dari sebelum perubahan ini. Kalau total tetap salah, cek aritmetika menandainya, lalu model cadangan dipanggil dan host melihat peringatan di langkah review.
 - "Item benar" dihitung ketat: nama, qty, dan harga harus sama persis dengan struk. Beda satu huruf, misalnya "CHOCO CUS ARD" yang dibaca "CHOCO CUSTARD", tetap dihitung salah.
 - Belum ada struk GrabFood dan ShopeeFood di eval.
 
