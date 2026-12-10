@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import { getBillState } from '@/db/bills'
 import { toPublicState } from '@/lib/public-state'
-import { currentParticipant } from '@/lib/session'
+import { currentParticipant, participantToken } from '@/lib/session'
 import { BillView } from './bill-view'
 
 export default function BillPage({ params }: PageProps<'/b/[id]'>) {
@@ -26,5 +26,6 @@ async function Bill({ params }: { params: Promise<{ id: string }> }) {
   const state = await getBillState(id)
   if (!state) notFound()
   const me = await currentParticipant(id)
-  return <BillView key={me?.id ?? 'guest'} billId={id} initial={toPublicState(state)} me={me} />
+  const hostPath = me?.isHost ? `/b/${id}/penalang/${await participantToken(id)}` : null
+  return <BillView key={me?.id ?? 'guest'} billId={id} initial={toPublicState(state)} me={me} hostPath={hostPath} />
 }

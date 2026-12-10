@@ -70,4 +70,9 @@ describe('extractReceipt', () => {
     expect(r.receipt).toEqual(gofood)
     expect(primary.doGenerateCalls).toHaveLength(0)
   })
+
+  test('foto bukan struk (tidak ada item) dianggap tidak terbaca', async () => {
+    const empty = JSON.stringify({ ...gofood, items: [], subtotal: null, adjustments: [], totalPaid: 0, merchant: null })
+    await expect(extractReceipt(file, { primary: modelReturning(empty), fallback: modelReturning(empty) })).rejects.toBeInstanceOf(UnreadableReceiptError)
+  })
 })

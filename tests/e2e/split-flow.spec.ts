@@ -27,3 +27,15 @@ test('tiga HP: klaim realtime, kunci, dan tandai lunas', async ({ browser, baseU
   await b.getByRole('button', { name: 'Aku udah bayar' }).click()
   await expect(host.getByRole('button', { name: 'B lunas' })).toBeVisible()
 })
+
+test('link penalang memulihkan kontrol penalang di HP lain', async ({ browser, baseURL }) => {
+  const host = await newPhone(browser, baseURL)
+  const path = await createBill(host, 'C')
+  const token = (await host.context().cookies()).find((c) => c.name.includes(path.split('/')[2]))!.value
+
+  const other = await newPhone(browser, baseURL)
+  await other.goto(`${path}/penalang/salah`)
+  await expect(other.getByText('Link tidak berlaku')).toBeVisible()
+  await other.goto(`${path}/penalang/${token}`)
+  await expect(other.getByRole('heading', { name: 'Kamu yang nalangin' })).toBeVisible()
+})

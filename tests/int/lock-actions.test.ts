@@ -1,6 +1,6 @@
 import { beforeEach, expect, test } from 'vitest'
 import { createBill, getBillState, joinBill } from '@/db/bills'
-import { claimRestAs, lockAs, setPaidAs } from '@/lib/bill-commands'
+import { claimRestAs, isHostToken, lockAs, setPaidAs } from '@/lib/bill-commands'
 import { freshDb, gofoodReceipt } from './helpers'
 
 const notify = async () => {}
@@ -35,4 +35,20 @@ test('peserta hanya bisa menandai dirinya sendiri sudah bayar', async () => {
 test('peserta biasa tidak bisa mengambil semua sisa item', async () => {
   const a = await joinBill(billId, 'A')
   await expect(claimRestAs(billId, a.token, notify)).rejects.toThrow()
+})
+
+test('peserta tidak bisa membatalkan lunas, penalang bisa', async () => {
+  const a = await joinBill(billId, 'A')
+  await setPaidAs(billId, a.token, a.participantId, true, notify)
+  await expect(setPaidAs(billId, a.token, a.participantId, false, notify)).rejects.toThrow()
+  await setPaidAs(billId, hostToken, a.participantId, false, notify)
+  expect((await getBillState(billId))!.participants.find((p) => p.name === 'A')!.paidAt).toBeNull()
+})
+
+test('link penalang hanya berlaku untuk token penalang', async () => {
+  const a = await joinBill(billId, 'A')
+  expect(await isHostToken(billId, hostToken)).toBe(true)
+  expect(await isHostToken(billId, a.token)).toBe(false)
+  expect(await isHostToken(billId, 'salah')).toBe(false)
+  expect(await isHostToken('bukanbill123', hostToken)).toBe(false)
 })

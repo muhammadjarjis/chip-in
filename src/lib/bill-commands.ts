@@ -37,8 +37,15 @@ export function setPaidAs(billId: string, token: string | undefined, participant
     token,
     async (p) => {
       if (!p.isHost && p.id !== participantId) throw new NotAllowedError('Kamu cuma bisa menandai bagianmu sendiri')
+      if (!p.isHost && !paid) throw new NotAllowedError('Cuma penalang yang bisa membatalkan lunas')
       await setPaid(billId, participantId, paid)
     },
     notify,
   )
+}
+
+/** The host's recovery link carries the host token; accept it only if it really is the host's. */
+export async function isHostToken(billId: string, token: string) {
+  const p = await participantFromToken(billId, token)
+  return p?.isHost === true
 }

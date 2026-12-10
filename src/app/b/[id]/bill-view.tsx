@@ -1,70 +1,47 @@
-"use client";
+'use client'
 
-import { AnimatePresence, motion } from "motion/react";
-import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
-import { Line, Receipt, Stamp } from "@/app/_components/receipt";
-import { NAME_KEY } from "@/app/_components/host-step";
-import { inputClass } from "@/app/_components/fields";
-import { rupiah } from "@/lib/format";
-import type { PublicBillState } from "@/lib/public-state";
-import { useBillState } from "@/lib/realtime/client";
-import {
-  joinAction,
-  rejoinAction,
-  setSharedAction,
-  toggleClaimAction,
-  type ActionResult,
-} from "./actions";
-import { HostPanel } from "./host-panel";
-import { Breakdown } from "./breakdown";
+import { AnimatePresence, motion } from 'motion/react'
+import { useRouter } from 'next/navigation'
+import { useState, useTransition } from 'react'
+import { Line, Receipt, Stamp } from '@/app/_components/receipt'
+import { NAME_KEY } from '@/app/_components/host-step'
+import { inputClass } from '@/app/_components/fields'
+import { rupiah } from '@/lib/format'
+import type { PublicBillState } from '@/lib/public-state'
+import { useBillState } from '@/lib/realtime/client'
+import { joinAction, rejoinAction, setSharedAction, toggleClaimAction, type ActionResult } from './actions'
+import { HostPanel } from './host-panel'
+import { Breakdown } from './breakdown'
 
-type Me = { id: string; isHost: boolean } | null;
+type Me = { id: string; isHost: boolean } | null
 
-export function BillView({
-  billId,
-  initial,
-  me,
-}: {
-  billId: string;
-  initial: PublicBillState;
-  me: Me;
-}) {
-  const { state, refresh } = useBillState(billId, initial);
-  const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
-  const [showUnclaimed, setShowUnclaimed] = useState(false);
-  const locked = state.lockedAt !== null;
-  const indexOf = new Map(state.participants.map((p, i) => [p.id, i]));
-  const nameOf = new Map(state.participants.map((p) => [p.id, p.name]));
-  const unclaimed = new Set(
-    state.preview.unclaimed.map((u) => `${u.itemId}#${u.unitIndex}`),
-  );
+export function BillView({ billId, initial, me, hostPath }: { billId: string; initial: PublicBillState; me: Me; hostPath: string | null }) {
+  const { state, refresh } = useBillState(billId, initial)
+  const router = useRouter()
+  const [error, setError] = useState<string | null>(null)
+  const [pending, startTransition] = useTransition()
+  const [showUnclaimed, setShowUnclaimed] = useState(false)
+  const locked = state.lockedAt !== null
+  const indexOf = new Map(state.participants.map((p, i) => [p.id, i]))
+  const nameOf = new Map(state.participants.map((p) => [p.id, p.name]))
+  const unclaimed = new Set(state.preview.unclaimed.map((u) => `${u.itemId}#${u.unitIndex}`))
 
   function act(fn: () => Promise<ActionResult>, after?: () => void) {
-    setError(null);
+    setError(null)
     startTransition(async () => {
-      const res = await fn();
-      if (!res.ok) setError(res.message);
-      await refresh();
-      after?.();
-    });
+      const res = await fn()
+      if (!res.ok) setError(res.message)
+      await refresh()
+      after?.()
+    })
   }
 
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-extrabold leading-tight tracking-tight">
-          {state.merchant ?? "Patungan"}
-        </h1>
+        <h1 className="text-3xl font-extrabold leading-tight tracking-tight">{state.merchant ?? 'Patungan'}</h1>
         <p className="text-mute">
-          Total {rupiah(state.totalPaid)}, {state.participants.length} orang.{" "}
-          {locked
-            ? "Sudah dikunci, tinggal bayar."
-            : me
-              ? "Tap yang kamu makan."
-              : ""}
+          Total {rupiah(state.totalPaid)}, {state.participants.length} orang. {locked ? 'Sudah dikunci, tinggal bayar.' : me ? 'Tap yang kamu makan.' : ''}
         </p>
       </header>
 
@@ -104,14 +81,8 @@ export function BillView({
         </p>
       )}
 
-      {me?.isHost && !locked && (
-        <HostPanel
-          billId={billId}
-          state={state}
-          onChanged={refresh}
-          onUnclaimed={() => setShowUnclaimed(true)}
-        />
-      )}
+      {me?.isHost && !locked && <HostPanel billId={billId}
+          hostPath={hostPath} state={state} onChanged={refresh} onUnclaimed={() => setShowUnclaimed(true)} />}
 
       {locked ? (
         <Breakdown state={state} me={me} billId={billId} onChanged={refresh} />
@@ -120,34 +91,21 @@ export function BillView({
           <ul className="flex flex-col">
             {state.items.map((item) =>
               Array.from({ length: item.qty }, (_, unit) => {
-                const who = state.claims
-                  .filter((c) => c.itemId === item.id && c.unitIndex === unit)
-                  .map((c) => c.participantId);
-                const mine = me !== null && who.includes(me.id);
-                const open = unclaimed.has(`${item.id}#${unit}`);
+                const who = state.claims.filter((c) => c.itemId === item.id && c.unitIndex === unit).map((c) => c.participantId)
+                const mine = me !== null && who.includes(me.id)
+                const open = unclaimed.has(`${item.id}#${unit}`)
                 return (
                   <li key={`${item.id}#${unit}`}>
                     <button
                       type="button"
                       disabled={!me || pending}
                       aria-pressed={mine}
-                      onClick={() =>
-                        act(() => toggleClaimAction(billId, item.id, unit))
-                      }
-                      className={`-mx-2 flex w-[calc(100%+1rem)] flex-col rounded-md px-2 py-2 text-left disabled:cursor-default ${mine ? "bg-ground" : ""} ${
-                        open && showUnclaimed
-                          ? "outline-2 outline-dashed outline-sambal/60"
-                          : ""
+                      onClick={() => act(() => toggleClaimAction(billId, item.id, unit))}
+                      className={`-mx-2 flex w-[calc(100%+1rem)] flex-col rounded-md px-2 py-2 text-left disabled:cursor-default ${mine ? 'bg-ground' : ''} ${
+                        open && showUnclaimed ? 'outline-2 outline-dashed outline-sambal/60' : ''
                       }`}
                     >
-                      <Line
-                        label={
-                          item.qty > 1
-                            ? `${item.name} (${unit + 1}/${item.qty})`
-                            : item.name
-                        }
-                        amount={item.unitPrice}
-                      >
+                      <Line label={item.qty > 1 ? `${item.name} (${unit + 1}/${item.qty})` : item.name} amount={item.unitPrice}>
                         <span className="flex -space-x-2">
                           <AnimatePresence initial={false}>
                             {who.map((id) => (
@@ -160,49 +118,31 @@ export function BillView({
                                 }}
                                 animate={{ scale: 1, rotate: 0, opacity: 1 }}
                                 transition={{
-                                  type: "spring",
+                                  type: 'spring',
                                   stiffness: 500,
                                   damping: 22,
                                 }}
                               >
-                                <Stamp
-                                  name={nameOf.get(id) ?? "?"}
-                                  index={indexOf.get(id) ?? 0}
-                                  size="sm"
-                                />
+                                <Stamp name={nameOf.get(id) ?? '?'} index={indexOf.get(id) ?? 0} size="sm" />
                               </motion.span>
                             ))}
                           </AnimatePresence>
                         </span>
                       </Line>
-                      {item.shared && (
-                        <span className="text-xs text-mute">
-                          makan bareng, dibagi rata
-                        </span>
-                      )}
+                      {item.shared && <span className="text-xs text-mute">makan bareng, dibagi rata</span>}
                     </button>
-                    {me &&
-                      unit === item.qty - 1 &&
-                      (item.shared ||
-                        state.claims.some(
-                          (c) =>
-                            c.itemId === item.id && c.participantId === me.id,
-                        )) && (
-                        <button
-                          type="button"
-                          disabled={pending}
-                          onClick={() =>
-                            act(() =>
-                              setSharedAction(billId, item.id, !item.shared),
-                            )
-                          }
-                          className="mb-1 min-h-10 text-left font-sans text-sm text-mute underline underline-offset-2"
-                        >
-                          {item.shared ? "Bukan makan bareng" : "Makan bareng?"}
-                        </button>
-                      )}
+                    {me && unit === item.qty - 1 && (item.shared || state.claims.some((c) => c.itemId === item.id && c.participantId === me.id)) && (
+                      <button
+                        type="button"
+                        disabled={pending}
+                        onClick={() => act(() => setSharedAction(billId, item.id, !item.shared))}
+                        className="mb-1 min-h-10 text-left font-sans text-sm text-mute underline underline-offset-2"
+                      >
+                        {item.shared ? 'Bukan makan bareng' : 'Makan bareng?'}
+                      </button>
+                    )}
                   </li>
-                );
+                )
               }),
             )}
           </ul>
@@ -220,14 +160,12 @@ export function BillView({
         <div className="fixed inset-x-0 bottom-0 border-t-2 border-ink bg-paper px-5 py-4">
           <div className="mx-auto flex max-w-md items-baseline justify-between gap-3">
             <span className="text-mute">Bagian kamu sementara</span>
-            <span className="font-mono text-2xl font-semibold tabular-nums">
-              {rupiah(state.preview.shares[me.id] ?? 0)}
-            </span>
+            <span className="font-mono text-2xl font-semibold tabular-nums">{rupiah(state.preview.shares[me.id] ?? 0)}</span>
           </div>
         </div>
       )}
     </div>
-  );
+  )
 }
 
 function JoinCard({
@@ -236,20 +174,20 @@ function JoinCard({
   onRejoin,
   pending,
 }: {
-  state: PublicBillState;
-  onJoin: (name: string) => void;
-  onRejoin: (id: string) => void;
-  pending: boolean;
+  state: PublicBillState
+  onJoin: (name: string) => void
+  onRejoin: (id: string) => void
+  pending: boolean
 }) {
   return (
     <section className="flex flex-col gap-3 rounded-xl border-2 border-ink bg-paper p-4">
       <form
         className="flex flex-col gap-3"
         onSubmit={(e) => {
-          e.preventDefault();
-          const name = String(new FormData(e.currentTarget).get("name") ?? "");
-          localStorage.setItem(NAME_KEY, name.trim());
-          onJoin(name);
+          e.preventDefault()
+          const name = String(new FormData(e.currentTarget).get('name') ?? '')
+          localStorage.setItem(NAME_KEY, name.trim())
+          onJoin(name)
         }}
       >
         <label className="flex flex-col gap-1 font-semibold">
@@ -262,50 +200,32 @@ function JoinCard({
             autoComplete="given-name"
             // Prefill from the last name used on this phone, after hydration.
             ref={(el) => {
-              if (el && !el.value)
-                el.value = localStorage.getItem(NAME_KEY) ?? "";
+              if (el && !el.value) el.value = localStorage.getItem(NAME_KEY) ?? ''
             }}
           />
         </label>
-        <button
-          type="submit"
-          disabled={pending}
-          className="h-12 rounded-xl bg-ink font-bold text-paper disabled:opacity-40"
-        >
+        <button type="submit" disabled={pending} className="h-12 rounded-xl bg-ink font-bold text-paper disabled:opacity-40">
           Gabung
         </button>
       </form>
       <RejoinList state={state} onRejoin={onRejoin} />
     </section>
-  );
+  )
 }
 
-function RejoinList({
-  state,
-  onRejoin,
-}: {
-  state: PublicBillState;
-  onRejoin: (id: string) => void;
-}) {
-  const others = state.participants.filter((p) => !p.isHost);
-  if (others.length === 0) return null;
+function RejoinList({ state, onRejoin }: { state: PublicBillState; onRejoin: (id: string) => void }) {
+  const others = state.participants.filter((p) => !p.isHost)
+  if (others.length === 0) return null
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-sm text-mute">
-        Udah gabung dari HP lain? Pilih nama kamu:
-      </p>
+      <p className="text-sm text-mute">Udah gabung dari HP lain? Pilih nama kamu:</p>
       <div className="flex flex-wrap gap-2">
         {others.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            onClick={() => onRejoin(p.id)}
-            className="min-h-10 rounded-full border-2 border-rule bg-paper px-4 font-semibold"
-          >
+          <button key={p.id} type="button" onClick={() => confirm(`Masuk sebagai ${p.name}? ${p.name} di HP lain akan keluar dari bill ini.`) && onRejoin(p.id)} className="min-h-10 rounded-full border-2 border-rule bg-paper px-4 font-semibold">
             {p.name}
           </button>
         ))}
       </div>
     </div>
-  );
+  )
 }

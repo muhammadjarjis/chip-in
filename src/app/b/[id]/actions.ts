@@ -13,8 +13,14 @@ async function run(fn: () => Promise<unknown>): Promise<ActionResult> {
     return { ok: true }
   } catch (e) {
     if (e instanceof ClaimTakenError || e instanceof BillLockedError || e instanceof NotAllowedError) return { ok: false, message: e.message }
-    throw e
+    return unexpected(e)
   }
+}
+
+// Anything else (a race, a deleted bill, a DB hiccup) must not replace the bill page with an error screen.
+function unexpected(e: unknown): ActionResult {
+  console.error('bill action failed', e instanceof Error ? e.name : 'unknown')
+  return { ok: false, message: 'Gagal menyimpan. Coba lagi sebentar.' }
 }
 
 export async function joinAction(billId: string, name: string) {
@@ -46,7 +52,7 @@ export async function lockAction(billId: string): Promise<ActionResult & { uncla
     return res.ok ? { ok: true } : { ok: false, message: `Masih ada ${res.unclaimed.length} item yang belum diklaim.`, unclaimed: res.unclaimed.length }
   } catch (e) {
     if (e instanceof NotAllowedError || e instanceof BillLockedError) return { ok: false, message: e.message }
-    throw e
+    return unexpected(e)
   }
 }
 

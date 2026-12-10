@@ -88,7 +88,7 @@ export function ReviewStep({
               inputMode="numeric"
               className={`${inputClass} text-center`}
               value={it.qty}
-              onChange={(e) => setItem(i, { qty: Math.max(1, Number(e.target.value.replace(/\D/g, '')) || 1) })}
+              onChange={(e) => setItem(i, { qty: Math.min(50, Math.max(1, Number(e.target.value.replace(/\D/g, '')) || 1)) })}
             />
             <MoneyInput aria-label={`Harga satuan item ${i + 1}`} value={it.unitPrice} onValue={(n) => setItem(i, { unitPrice: Math.abs(n) })} />
             <button type="button" aria-label={`Hapus item ${i + 1}`} className="size-11 rounded-lg text-xl text-mute" onClick={() => set({ items: receipt.items.filter((_, j) => j !== i) })}>

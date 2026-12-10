@@ -5,7 +5,19 @@ import { CopyButton } from '@/app/_components/copy-button'
 import type { PublicBillState } from '@/lib/public-state'
 import { claimRestAction, lockAction } from './actions'
 
-export function HostPanel({ billId, state, onChanged, onUnclaimed }: { billId: string; state: PublicBillState; onChanged: () => Promise<void>; onUnclaimed: () => void }) {
+export function HostPanel({
+  billId,
+  state,
+  onChanged,
+  onUnclaimed,
+  hostPath,
+}: {
+  billId: string
+  state: PublicBillState
+  onChanged: () => Promise<void>
+  onUnclaimed: () => void
+  hostPath: string | null
+}) {
   const [message, setMessage] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
   const url = () => `${location.origin}/b/${billId}`
@@ -27,6 +39,12 @@ export function HostPanel({ billId, state, onChanged, onUnclaimed }: { billId: s
         </button>
         <CopyButton text={url} label="Salin link" />
       </div>
+      {hostPath && (
+        <div className="flex flex-col gap-2 border-t border-dashed border-rule pt-3">
+          <p className="text-sm text-mute">Simpan link penalang (jangan dikirim ke grup) supaya bisa mengunci bill dari HP lain.</p>
+          <CopyButton text={() => `${location.origin}${hostPath}`} label="Salin link penalang" />
+        </div>
+      )}
       <p className="text-sm text-mute">{open === 0 ? 'Semua item sudah ada yang punya.' : `${open} item belum ada yang klaim.`}</p>
       {message && (
         <p role="alert" className="text-sambal">
