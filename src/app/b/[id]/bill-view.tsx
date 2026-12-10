@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from 'motion/react'
 import { useRouter } from 'next/navigation'
-import { useState, useTransition } from 'react'
+import { startTransition as startClaim, useOptimistic, useRef, useState, useTransition } from 'react'
 import { Line, Receipt, Stamp } from '@/app/_components/receipt'
 import { NAME_KEY } from '@/app/_components/host-step'
 import { inputClass } from '@/app/_components/fields'
@@ -25,6 +25,26 @@ export function BillView({ billId, initial, me, hostPath }: { billId: string; in
   const indexOf = new Map(state.participants.map((p, i) => [p.id, i]))
   const nameOf = new Map(state.participants.map((p) => [p.id, p.name]))
   const unclaimed = new Set(state.preview.unclaimed.map((u) => `${u.itemId}#${u.unitIndex}`))
+  // Claims render from an optimistic copy so a stamp appears on tap, not after the server round trip.
+  const [claims, toggleOptimistic] = useOptimistic(state.claims, (cs, c: { itemId: string; unitIndex: number; participantId: string }) => {
+    const same = (x: typeof c) => x.itemId === c.itemId && x.unitIndex === c.unitIndex && x.participantId === c.participantId
+    return cs.some(same) ? cs.filter((x) => !same(x)) : [...cs, c]
+  })
+  const inFlight = useRef(new Set<string>())
+
+  function toggleClaim(itemId: string, unitIndex: number) {
+    const key = `${itemId}#${unitIndex}`
+    if (!me || inFlight.current.has(key)) return // ignore repeat taps on a unit still saving
+    inFlight.current.add(key)
+    setError(null)
+    startClaim(async () => {
+      toggleOptimistic({ itemId, unitIndex, participantId: me.id })
+      const res = await toggleClaimAction(billId, itemId, unitIndex)
+      if (!res.ok) setError(res.message)
+      await refresh()
+      inFlight.current.delete(key)
+    })
+  }
 
   function act(fn: () => Promise<ActionResult>, after?: () => void) {
     setError(null)
@@ -91,16 +111,16 @@ export function BillView({ billId, initial, me, hostPath }: { billId: string; in
           <ul className="flex flex-col">
             {state.items.map((item) =>
               Array.from({ length: item.qty }, (_, unit) => {
-                const who = state.claims.filter((c) => c.itemId === item.id && c.unitIndex === unit).map((c) => c.participantId)
+                const who = claims.filter((c) => c.itemId === item.id && c.unitIndex === unit).map((c) => c.participantId)
                 const mine = me !== null && who.includes(me.id)
                 const open = unclaimed.has(`${item.id}#${unit}`)
                 return (
                   <li key={`${item.id}#${unit}`}>
                     <button
                       type="button"
-                      disabled={!me || pending}
+                      disabled={!me}
                       aria-pressed={mine}
-                      onClick={() => act(() => toggleClaimAction(billId, item.id, unit))}
+                      onClick={() => toggleClaim(item.id, unit)}
                       className={`-mx-2 flex w-[calc(100%+1rem)] flex-col rounded-md px-2 py-2 text-left disabled:cursor-default ${mine ? 'bg-ground' : ''} ${
                         open && showUnclaimed ? 'outline-2 outline-dashed outline-sambal/60' : ''
                       }`}
@@ -131,12 +151,12 @@ export function BillView({ billId, initial, me, hostPath }: { billId: string; in
                       </Line>
                       {item.shared && <span className="text-xs text-mute">makan bareng, dibagi rata</span>}
                     </button>
-                    {me && unit === item.qty - 1 && (item.shared || state.claims.some((c) => c.itemId === item.id && c.participantId === me.id)) && (
+                    {me && unit === item.qty - 1 && (item.shared || claims.some((c) => c.itemId === item.id && c.participantId === me.id)) && (
                       <button
                         type="button"
                         disabled={pending}
                         onClick={() => act(() => setSharedAction(billId, item.id, !item.shared))}
-                        className="mb-1 min-h-10 text-left font-sans text-sm text-mute underline underline-offset-2"
+                        className="mb-1 min-h-10 text-left disabled:opacity-50 font-sans text-sm text-mute underline underline-offset-2"
                       >
                         {item.shared ? 'Bukan makan bareng' : 'Makan bareng?'}
                       </button>
@@ -205,7 +225,7 @@ function JoinCard({
           />
         </label>
         <button type="submit" disabled={pending} className="h-12 rounded-xl bg-ink font-bold text-paper disabled:opacity-40">
-          Gabung
+          {pending ? 'Masuk…' : 'Gabung'}
         </button>
       </form>
       <RejoinList state={state} onRejoin={onRejoin} />
