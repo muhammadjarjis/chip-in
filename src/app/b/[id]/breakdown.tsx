@@ -1,12 +1,12 @@
 'use client'
 
-import { useTransition } from 'react'
+import { useState, useTransition } from 'react'
 import { CopyButton } from '@/app/_components/copy-button'
 import { Line, Receipt, Stamp } from '@/app/_components/receipt'
 import { rupiah } from '@/lib/format'
 import type { PublicBillState } from '@/lib/public-state'
 import { reminderText, summaryText } from '@/lib/share-text'
-import { setPaidAction } from './actions'
+import { claimPaidAction, setPaidAction, type ActionResult } from './actions'
 
 type Me = { id: string; isHost: boolean } | null
 
@@ -15,11 +15,14 @@ export function Breakdown({ state, me, billId, onChanged }: { state: PublicBillS
   const url = () => `${location.origin}/b/${billId}`
   const mine = me ? state.participants.find((p) => p.id === me.id) : undefined
   const myMenu = me ? (state.preview.menu[me.id] ?? 0) : 0
-  const togglePaid = (id: string, paid: boolean) =>
+  const [error, setError] = useState<string | null>(null)
+  const run = (fn: () => Promise<ActionResult>) =>
     startTransition(async () => {
-      await setPaidAction(billId, id, paid)
+      const res = await fn()
+      setError(res.ok ? null : res.message)
       await onChanged()
     })
+  const setPaid = (id: string, paid: boolean) => run(() => setPaidAction(billId, id, paid))
 
   return (
     <div className="flex flex-col gap-6">
@@ -42,16 +45,20 @@ export function Breakdown({ state, me, billId, onChanged }: { state: PublicBillS
               <CopyButton text={() => state.payTo ?? ''} label="Salin info bayar" />
             </div>
           )}
+          {/* Paid counts only once the host confirms the transfer arrived. */}
           <button
             type="button"
-            // Only the host can undo a paid mark, so a paid participant just sees the status.
-            disabled={pending || mine.paidAt !== null}
-            aria-pressed={mine.paidAt !== null}
-            onClick={() => togglePaid(mine.id, true)}
-            className={`h-14 rounded-xl text-lg font-bold text-paper ${mine.paidAt ? 'bg-lunas' : 'bg-ink disabled:opacity-60'}`}
+            disabled={pending || mine.paidAt !== null || mine.claimedPaidAt !== null}
+            onClick={() => run(() => claimPaidAction(billId))}
+            className={`h-14 rounded-xl text-lg font-bold ${mine.paidAt ? 'bg-lunas text-paper' : mine.claimedPaidAt ? 'border-2 border-ink text-ink' : 'bg-ink text-paper disabled:opacity-60'}`}
           >
-            {mine.paidAt ? 'Lunas' : pending ? 'Menyimpan…' : 'Aku udah bayar'}
+            {mine.paidAt ? 'Lunas' : mine.claimedPaidAt ? 'Menunggu konfirmasi penalang' : pending ? 'Menyimpan…' : 'Aku udah bayar'}
           </button>
+          {error && (
+            <p role="alert" className="text-sambal">
+              {error}
+            </p>
+          )}
         </section>
       )}
 
@@ -70,19 +77,44 @@ export function Breakdown({ state, me, billId, onChanged }: { state: PublicBillS
               <span className="font-mono tabular-nums">{rupiah(p.amountDue ?? 0)}</span>
               {!p.isHost &&
                 (me?.isHost ? (
-                  <button
-                    type="button"
-                    disabled={pending}
-                    aria-pressed={p.paidAt !== null}
-                    aria-busy={pending}
-                    aria-label={`${p.name} ${p.paidAt ? 'lunas' : 'belum bayar'}`}
-                    onClick={() => togglePaid(p.id, p.paidAt === null)}
-                    className={`min-h-10 w-20 rounded-full px-2 text-sm font-bold ${p.paidAt ? 'bg-lunas text-paper' : 'border-2 border-rule'}`}
-                  >
-                    {p.paidAt ? 'Lunas' : 'Belum'}
-                  </button>
+                  p.claimedPaidAt && !p.paidAt ? (
+                    <span className="flex gap-1">
+                      <button
+                        type="button"
+                        disabled={pending}
+                        aria-label={`Terima bayar ${p.name}`}
+                        onClick={() => setPaid(p.id, true)}
+                        className="min-h-10 rounded-full bg-lunas px-3 text-sm font-bold text-paper disabled:opacity-60"
+                      >
+                        Terima
+                      </button>
+                      <button
+                        type="button"
+                        disabled={pending}
+                        aria-label={`Tolak bayar ${p.name}`}
+                        onClick={() => setPaid(p.id, false)}
+                        className="min-h-10 rounded-full border-2 border-rule px-3 text-sm font-bold disabled:opacity-60"
+                      >
+                        Tolak
+                      </button>
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={pending}
+                      aria-pressed={p.paidAt !== null}
+                      aria-busy={pending}
+                      aria-label={`${p.name} ${p.paidAt ? 'lunas' : 'belum bayar'}`}
+                      onClick={() => setPaid(p.id, p.paidAt === null)}
+                      className={`min-h-10 w-20 rounded-full px-2 text-sm font-bold ${p.paidAt ? 'bg-lunas text-paper' : 'border-2 border-rule'}`}
+                    >
+                      {p.paidAt ? 'Lunas' : 'Belum'}
+                    </button>
+                  )
                 ) : (
-                  <span className={`w-20 text-right text-sm font-bold ${p.paidAt ? 'text-lunas' : 'text-mute'}`}>{p.paidAt ? 'Lunas' : 'Belum'}</span>
+                  <span className={`w-20 text-right text-sm font-bold ${p.paidAt ? 'text-lunas' : 'text-mute'}`}>
+                    {p.paidAt ? 'Lunas' : p.claimedPaidAt ? 'Dicek' : 'Belum'}
+                  </span>
                 ))}
             </li>
           ))}

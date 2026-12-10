@@ -40,6 +40,8 @@ export const participants = pgTable('participants', {
   isHost: boolean('is_host').notNull().default(false),
   tokenHash: text('token_hash').notNull(),
   paidAt: timestamp('paid_at', { withTimezone: true }),
+  // Set when a participant says they transferred; paidAt is set only when the host confirms.
+  claimedPaidAt: timestamp('claimed_paid_at', { withTimezone: true }),
   amountDue: integer('amount_due'),
   joinedAt: timestamp('joined_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [uniqueIndex('participants_token_hash').on(t.tokenHash), uniqueIndex('participants_bill_name').on(t.billId, t.name)])

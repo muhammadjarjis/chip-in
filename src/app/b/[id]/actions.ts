@@ -1,7 +1,7 @@
 'use server'
 
 import { ClaimTakenError, BillLockedError, NotAllowedError, joinBill, rejoinAs, setShared, toggleClaim } from '@/db/bills'
-import { claimRestAs, lockAs, setPaidAs, withParticipant } from '@/lib/bill-commands'
+import { claimPaidAs, claimRestAs, lockAs, setPaidAs, withParticipant } from '@/lib/bill-commands'
 import { notifyBillChanged } from '@/lib/realtime/server'
 import { participantToken, setParticipantCookie } from '@/lib/session'
 
@@ -62,4 +62,8 @@ export async function claimRestAction(billId: string) {
 
 export async function setPaidAction(billId: string, participantId: string, paid: boolean) {
   return run(async () => setPaidAs(billId, await participantToken(billId), participantId, paid))
+}
+
+export async function claimPaidAction(billId: string) {
+  return run(async () => claimPaidAs(billId, await participantToken(billId)))
 }

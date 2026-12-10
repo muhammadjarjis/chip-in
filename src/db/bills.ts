@@ -16,7 +16,7 @@ export type BillState = {
   lockedAt: string | null
   items: { id: string; name: string; unitPrice: number; qty: number; shared: boolean }[]
   adjustments: { kind: AdjustmentKind; label: string; amount: number; included: boolean }[]
-  participants: { id: string; name: string; isHost: boolean; paidAt: string | null; amountDue: number | null }[]
+  participants: { id: string; name: string; isHost: boolean; paidAt: string | null; claimedPaidAt: string | null; amountDue: number | null }[]
   claims: SplitClaim[]
 }
 
@@ -82,7 +82,7 @@ export async function getBillState(billId: string): Promise<BillState | null> {
     lockedAt: bill.lockedAt?.toISOString() ?? null,
     items: its.map(({ id, name, unitPrice, qty, shared }) => ({ id, name, unitPrice, qty, shared })),
     adjustments: adjs.map(({ kind, label, amount, included }) => ({ kind, label, amount, included })),
-    participants: people.map((p) => ({ id: p.id, name: p.name, isHost: p.isHost, paidAt: p.paidAt?.toISOString() ?? null, amountDue: p.amountDue })),
+    participants: people.map((p) => ({ id: p.id, name: p.name, isHost: p.isHost, paidAt: p.paidAt?.toISOString() ?? null, claimedPaidAt: p.claimedPaidAt?.toISOString() ?? null, amountDue: p.amountDue })),
     claims: cls.map(({ itemId, unitIndex, participantId }) => ({ itemId, unitIndex, participantId })),
   }
 }
@@ -209,10 +209,18 @@ export async function lockBill(billId: string): Promise<{ ok: true } | { ok: fal
   return { ok: true }
 }
 
+/** Host confirms (paid) or rejects (not paid) a transfer; rejecting also clears the participant's claim. */
 export async function setPaid(billId: string, participantId: string, paid: boolean) {
   await getDb()
     .update(participants)
-    .set({ paidAt: paid ? new Date() : null })
+    .set(paid ? { paidAt: new Date() } : { paidAt: null, claimedPaidAt: null })
+    .where(and(eq(participants.id, participantId), eq(participants.billId, billId)))
+}
+
+export async function claimPaid(billId: string, participantId: string) {
+  await getDb()
+    .update(participants)
+    .set({ claimedPaidAt: new Date() })
     .where(and(eq(participants.id, participantId), eq(participants.billId, billId)))
 }
 

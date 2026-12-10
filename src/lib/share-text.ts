@@ -16,11 +16,13 @@ export function summaryText(s: PublicBillState, url: string) {
 }
 
 export function reminderText(s: PublicBillState, url: string) {
-  const unpaid = s.participants.filter((p) => !p.isHost && !p.paidAt)
-  if (unpaid.length === 0) return `Semua udah lunas buat ${place(s)}. Makasih!`
+  const waiting = s.participants.filter((p) => !p.isHost && !p.paidAt && p.claimedPaidAt)
+  const unpaid = s.participants.filter((p) => !p.isHost && !p.paidAt && !p.claimedPaidAt)
+  if (unpaid.length === 0 && waiting.length === 0) return `Semua udah lunas buat ${place(s)}. Makasih!`
   return [
     `Yang belum transfer buat ${place(s)}:`,
     ...unpaid.map((p) => `- ${p.name} ${rupiah(due(s, p.id, p.amountDue))}`),
+    waiting.length ? `Menunggu dicek penalang: ${waiting.map((p) => p.name).join(', ')}` : null,
     s.payTo ? `Transfer ke: ${s.payTo}` : null,
     `Rincian: ${url}`,
   ]

@@ -1,0 +1,1 @@
+ALTER TABLE "participants" ADD COLUMN "claimed_paid_at" timestamp with time zone;
