@@ -49,7 +49,7 @@ export async function setSharedAction(billId: string, itemId: string, shared: bo
 export async function lockAction(billId: string): Promise<ActionResult & { unclaimed?: number }> {
   try {
     const res = await lockAs(billId, await participantToken(billId))
-    return res.ok ? { ok: true } : { ok: false, message: `Masih ada ${res.unclaimed.length} item yang belum diklaim.`, unclaimed: res.unclaimed.length }
+    return res.ok ? { ok: true } : { ok: false, message: `Masih ada ${res.unclaimed.length} porsi yang belum diambil.`, unclaimed: res.unclaimed.length }
   } catch (e) {
     if (e instanceof NotAllowedError || e instanceof BillLockedError) return { ok: false, message: e.message }
     return unexpected(e)
