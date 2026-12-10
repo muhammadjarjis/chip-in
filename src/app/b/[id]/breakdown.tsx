@@ -68,7 +68,7 @@ export function Breakdown({ state, me, billId, onChanged }: { state: PublicBillS
         </h2>
         <ul className="flex flex-col divide-y divide-rule rounded-xl bg-paper">
           {state.participants.map((p, i) => (
-            <li key={p.id} className="flex items-center gap-3 px-4 py-3">
+            <li key={p.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <Stamp name={p.name} index={i} />
               <span className="min-w-0 flex-1 truncate font-semibold">
                 {p.name}
@@ -78,7 +78,8 @@ export function Breakdown({ state, me, billId, onChanged }: { state: PublicBillS
               {!p.isHost &&
                 (me?.isHost ? (
                   p.claimedPaidAt && !p.paidAt ? (
-                    <span className="flex gap-1">
+                    // Own row, so the two buttons never squeeze the name.
+                    <span className="flex basis-full justify-end gap-1">
                       <button
                         type="button"
                         disabled={pending}

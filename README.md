@@ -4,12 +4,18 @@ Bagi tagihan dari foto struk. Satu orang nalangin, upload struk GoFood, GrabFood
 
 Tidak perlu daftar akun. Struk tidak disimpan.
 
+Coba langsung: [chip-in-dun.vercel.app](https://chip-in-dun.vercel.app)
+
+| Upload struk | Cek hasil baca | Tap yang kamu makan | Rincian dan status bayar |
+|---|---|---|---|
+| <img src="docs/screenshots/1-home.png" width="200" alt="Halaman utama dengan tombol upload struk"> | <img src="docs/screenshots/2-review.png" width="200" alt="Langkah review: item dan harga hasil baca AI bisa diedit"> | <img src="docs/screenshots/3-claim.png" width="200" alt="Struk dengan stempel nama di item yang sudah diklaim"> | <img src="docs/screenshots/4-breakdown.png" width="200" alt="Rincian per orang, tombol Terima dan Tolak untuk penalang"> |
+
 ## Cara kerja
 
 1. **Upload.** Foto diperkecil di HP (sisi terpanjang 1600 px) lalu dibaca model AI menjadi data terstruktur: item, harga, biaya, diskon, total bayar. PDF invoice dikirim apa adanya.
 2. **Koreksi.** Hasil bacaan dicek ulang dengan aritmetika: qty × harga satuan = total baris, jumlah item = subtotal, subtotal + biaya = total bayar. Yang tidak cocok ditandai merah, dan penalang bisa membetulkannya sebelum lanjut.
 3. **Klaim.** Teman membuka link, mengisi nama, lalu tap item yang mereka makan. Item yang dimakan bareng dibagi rata. Klaim langsung muncul di HP lain lewat Supabase Realtime. Kalau Realtime tidak dikonfigurasi, HP mengecek ulang tiap 3 detik.
-4. **Kunci.** Penalang mengunci bill. Tiap orang melihat bagiannya dan info transfer, lalu menandai "Aku udah bayar".
+4. **Kunci.** Penalang mengunci bill. Tiap orang melihat bagiannya dan info transfer, lalu menekan "Aku udah bayar". Statusnya baru menjadi lunas setelah penalang mengecek mutasi rekeningnya dan menekan Terima.
 
 ## Cara hitung
 
