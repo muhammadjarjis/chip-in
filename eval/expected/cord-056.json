@@ -1,0 +1,16 @@
+{
+  "source": "paper",
+  "platform": null,
+  "merchant": null,
+  "items": [
+    {
+      "name": "AIR MINERAL",
+      "qty": 1,
+      "unitPrice": 8181,
+      "lineTotal": 8181
+    }
+  ],
+  "subtotal": 8181,
+  "adjustments": [],
+  "totalPaid": 8999
+}

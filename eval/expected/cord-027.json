@@ -1,0 +1,22 @@
+{
+  "source": "paper",
+  "platform": null,
+  "merchant": null,
+  "items": [
+    {
+      "name": "PKT AYAM",
+      "qty": 1,
+      "unitPrice": 33000,
+      "lineTotal": 33000
+    },
+    {
+      "name": "GULAI OTAK",
+      "qty": 1,
+      "unitPrice": 23000,
+      "lineTotal": 23000
+    }
+  ],
+  "subtotal": 56000,
+  "adjustments": [],
+  "totalPaid": 61600
+}

@@ -1,0 +1,28 @@
+{
+  "source": "paper",
+  "platform": null,
+  "merchant": null,
+  "items": [
+    {
+      "name": "GRILLED BABY POTATO (R",
+      "qty": 1,
+      "unitPrice": 50500,
+      "lineTotal": 50500
+    },
+    {
+      "name": "HOT TUNA",
+      "qty": 1,
+      "unitPrice": 67000,
+      "lineTotal": 67000
+    },
+    {
+      "name": "HOT TUNA",
+      "qty": 1,
+      "unitPrice": 67000,
+      "lineTotal": 67000
+    }
+  ],
+  "subtotal": 117500,
+  "adjustments": [],
+  "totalPaid": 148127
+}

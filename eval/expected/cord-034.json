@@ -1,0 +1,22 @@
+{
+  "source": "paper",
+  "platform": null,
+  "merchant": null,
+  "items": [
+    {
+      "name": "Ash Chick Sambal Matah",
+      "qty": 5,
+      "unitPrice": 15000,
+      "lineTotal": 75000
+    },
+    {
+      "name": "Jamur Goreng",
+      "qty": 2,
+      "unitPrice": 5000,
+      "lineTotal": 10000
+    }
+  ],
+  "subtotal": 85000,
+  "adjustments": [],
+  "totalPaid": 93500
+}

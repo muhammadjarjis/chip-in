@@ -1,0 +1,22 @@
+{
+  "source": "paper",
+  "platform": null,
+  "merchant": null,
+  "items": [
+    {
+      "name": "Ptgs Eggtart",
+      "qty": 1,
+      "unitPrice": 12000,
+      "lineTotal": 12000
+    },
+    {
+      "name": "Choco Melt",
+      "qty": 1,
+      "unitPrice": 11000,
+      "lineTotal": 11000
+    }
+  ],
+  "subtotal": 23000,
+  "adjustments": [],
+  "totalPaid": 23000
+}

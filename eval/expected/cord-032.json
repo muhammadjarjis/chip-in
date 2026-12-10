@@ -1,0 +1,16 @@
+{
+  "source": "paper",
+  "platform": null,
+  "merchant": null,
+  "items": [
+    {
+      "name": "THAI ICED GREEN TEA",
+      "qty": 1,
+      "unitPrice": 24000,
+      "lineTotal": 24000
+    }
+  ],
+  "subtotal": 24000,
+  "adjustments": [],
+  "totalPaid": 24000
+}
