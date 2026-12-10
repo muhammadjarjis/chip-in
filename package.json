@@ -11,7 +11,7 @@
     "test": "vitest run --project unit",
     "test:int": "vitest run --project int",
     "test:e2e": "playwright test",
-    "eval": "tsx scripts/eval.ts",
+    "eval": "tsx scripts/eval.mts",
     "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {

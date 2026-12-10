@@ -7,7 +7,7 @@ import { z } from 'zod'
 import { createBill } from '@/db/bills'
 import { allowUpload } from '@/lib/rate-limit'
 import { extractReceipt } from '@/lib/receipt/extract'
-import { ParsedReceiptSchema } from '@/lib/receipt/schema'
+import { BillReceiptSchema } from '@/lib/receipt/schema'
 import { setParticipantCookie } from '@/lib/session'
 import { hashToken } from '@/lib/tokens'
 import { handleExtract, type ExtractResponse } from '@/lib/upload/handle-extract'
@@ -25,7 +25,7 @@ export async function extractAction(form: FormData): Promise<ExtractResponse> {
 }
 
 const CreateBillInput = z.object({
-  receipt: ParsedReceiptSchema.refine((r) => r.items.length > 0, 'Minimal satu item'),
+  receipt: BillReceiptSchema,
   hostName: z.string().trim().min(1).max(40),
   payTo: z.string().trim().max(120).nullable(),
   mode: z.enum(['proportional', 'delivery_equal']),

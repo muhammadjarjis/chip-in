@@ -1,4 +1,4 @@
-// Usage: npm run eval -- --models anthropic/claude-haiku-5.5,openai/gpt-6-luna
+// Usage: npm run eval -- --models google/gemini-2.5-flash-lite,meta/muse-ember
 // Reads eval/private/<id>.{jpg,jpeg,png,webp,pdf} and compares to eval/expected/<id>.json.
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
@@ -10,7 +10,7 @@ const MEDIA: Record<string, ReceiptFile['mediaType']> = { '.jpg': 'image/jpeg', 
 const IDR_PER_USD = 18364 // open.er-api.com, 2026-12-10
 
 const arg = process.argv.indexOf('--models')
-const models = (arg >= 0 ? process.argv[arg + 1] : 'anthropic/claude-haiku-5.5').split(',')
+const models = (arg >= 0 ? process.argv[arg + 1] : 'google/gemini-2.5-flash-lite').split(',')
 
 const files = readdirSync('eval/private').filter((f) => MEDIA[path.extname(f).toLowerCase()])
 if (files.length === 0) throw new Error('Taruh struk di eval/private/ dulu (lihat eval/README.md).')

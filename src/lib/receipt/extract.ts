@@ -4,8 +4,8 @@ import { RECEIPT_INSTRUCTIONS } from './prompt'
 import { ParsedReceiptSchema, type ParsedReceipt } from './schema'
 import { validateReceipt, type ReceiptIssue } from './validate'
 
-export const PRIMARY_MODEL = 'anthropic/claude-haiku-5.5'
-export const FALLBACK_MODEL = 'google/gemini-3.8-flash'
+export const PRIMARY_MODEL = 'google/gemini-2.5-flash-lite'
+export const FALLBACK_MODEL = 'meta/muse-ember'
 
 export type ReceiptFile = { data: Uint8Array; mediaType: 'image/jpeg' | 'image/png' | 'image/webp' | 'application/pdf' }
 export type ExtractResult = { receipt: ParsedReceipt; model: string; issues: ReceiptIssue[] }

@@ -41,9 +41,17 @@ Untuk pesanan online ada opsi **ongkir dibagi rata**: ongkir bersih dibagi sama 
 
 ## Model AI
 
-Model utama `anthropic/claude-haiku-5.5`, dengan cadangan `google/gemini-3.8-flash`, keduanya lewat Vercel AI Gateway. Cadangan dipanggil hanya kalau hasil model utama gagal cek aritmetika, dan hasilnya dipakai hanya bila masalahnya lebih sedikit.
+Model utama `google/gemini-2.5-flash-lite`, dengan cadangan `meta/muse-ember`, keduanya lewat Vercel AI Gateway. Di Vercel, Gateway diakses lewat OIDC, jadi tidak ada API key yang disimpan. Cadangan dipanggil hanya kalau hasil model utama gagal cek aritmetika, dan hasilnya dipakai hanya bila masalahnya lebih sedikit.
 
-Pilihan ini akan diuji dengan `npm run eval` terhadap 30–40 struk sungguhan (disimpan di `eval/private/`, tidak masuk git). Skrip eval menilai akurasi per item dan total, lalu menghitung biaya per struk dalam rupiah. Tabel hasilnya menyusul.
+Eval awal pada satu invoice GoFood (`npm run eval`, kurs Rp18.364 per USD):
+
+| Model | Total cocok | Item benar | Latensi | Biaya per struk |
+|---|---:|---:|---:|---:|
+| `google/gemini-2.5-flash-lite` | 100% | 100% | 3,4 dtk | Rp6,6 |
+| `meta/muse-ember` | 100% | 100% | 6,6 dtk | Rp23,3 |
+| `google/gemini-2.5-flash` | 100% | 100% | 27,8 dtk | Rp281,8 |
+
+Satu struk belum cukup untuk memilih model dengan yakin. Targetnya 30–40 struk, separuh struk kertas, separuh pesanan online.
 
 ## Stack
 
