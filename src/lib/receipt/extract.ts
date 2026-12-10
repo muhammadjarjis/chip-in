@@ -11,16 +11,16 @@ export type ReceiptFile = { data: Uint8Array; mediaType: 'image/jpeg' | 'image/p
 export type ExtractResult = { receipt: ParsedReceipt; model: string; issues: ReceiptIssue[] }
 export class UnreadableReceiptError extends Error {}
 
-async function attempt(model: LanguageModel, file: ReceiptFile) {
+export async function readReceiptWith(model: LanguageModel, file: ReceiptFile) {
   try {
-    const { output } = await generateText({
+    const { output, usage } = await generateText({
       model,
       output: Output.object({ schema: ParsedReceiptSchema }),
       system: RECEIPT_INSTRUCTIONS,
       messages: [{ role: 'user', content: [{ type: 'file', data: file.data, mediaType: file.mediaType }] }],
     })
     const receipt = ParsedReceiptSchema.parse(output)
-    return { receipt, issues: validateReceipt(receipt) }
+    return { receipt, issues: validateReceipt(receipt), usage: { input: usage.inputTokens ?? 0, output: usage.outputTokens ?? 0 } }
   } catch (error) {
     console.warn('receipt extraction failed', { error: error instanceof Error ? error.name : 'unknown' })
     return null
@@ -34,11 +34,11 @@ export async function extractReceipt(
   if (process.env.PATUNGAN_FAKE_AI === '1') {
     return { receipt: ParsedReceiptSchema.parse(gofoodFixture), model: 'fake', issues: [] }
   }
-  const first = await attempt(deps.primary ?? PRIMARY_MODEL, file)
-  if (first && first.issues.length === 0) return { ...first, model: PRIMARY_MODEL }
+  const first = await readReceiptWith(deps.primary ?? PRIMARY_MODEL, file)
+  if (first && first.issues.length === 0) return { receipt: first.receipt, issues: first.issues, model: PRIMARY_MODEL }
 
-  const second = await attempt(deps.fallback ?? FALLBACK_MODEL, file)
-  if (second && (!first || second.issues.length < first.issues.length)) return { ...second, model: FALLBACK_MODEL }
-  if (first) return { ...first, model: PRIMARY_MODEL }
+  const second = await readReceiptWith(deps.fallback ?? FALLBACK_MODEL, file)
+  if (second && (!first || second.issues.length < first.issues.length)) return { receipt: second.receipt, issues: second.issues, model: FALLBACK_MODEL }
+  if (first) return { receipt: first.receipt, issues: first.issues, model: PRIMARY_MODEL }
   throw new UnreadableReceiptError('Struk tidak bisa dibaca')
 }
