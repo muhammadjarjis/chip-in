@@ -55,6 +55,8 @@ export function BillView({ billId, initial, me }: { billId: string; initial: Pub
         </p>
       )}
 
+      {me?.isHost && !locked && <HostPanel billId={billId} state={state} onChanged={refresh} onUnclaimed={() => setShowUnclaimed(true)} />}
+
       {locked ? (
         <Breakdown state={state} me={me} billId={billId} onChanged={refresh} />
       ) : (
@@ -112,7 +114,6 @@ export function BillView({ billId, initial, me }: { billId: string; initial: Pub
         </Receipt>
       )}
 
-      {me?.isHost && !locked && <HostPanel billId={billId} state={state} onChanged={refresh} onUnclaimed={() => setShowUnclaimed(true)} />}
 
       {me && !locked && (
         <div className="fixed inset-x-0 bottom-0 border-t-2 border-ink bg-paper px-5 py-4">

@@ -1,4 +1,4 @@
-import { NotAllowedError, participantFromToken } from '@/db/bills'
+import { claimAllUnclaimed, lockBill, NotAllowedError, participantFromToken, setPaid } from '@/db/bills'
 import { notifyBillChanged } from './realtime/server'
 
 type Participant = { id: string; isHost: boolean }
@@ -15,4 +15,30 @@ export async function withParticipant<T>(
   const result = await fn(p)
   await notify(billId)
   return result
+}
+
+type Notify = (billId: string) => Promise<void>
+
+function hostOnly(p: Participant) {
+  if (!p.isHost) throw new NotAllowedError('Cuma penalang yang bisa melakukan ini')
+}
+
+export function lockAs(billId: string, token: string | undefined, notify: Notify = notifyBillChanged) {
+  return withParticipant(billId, token, async (p) => (hostOnly(p), lockBill(billId)), notify)
+}
+
+export function claimRestAs(billId: string, token: string | undefined, notify: Notify = notifyBillChanged) {
+  return withParticipant(billId, token, async (p) => (hostOnly(p), claimAllUnclaimed(billId, p.id)), notify)
+}
+
+export function setPaidAs(billId: string, token: string | undefined, participantId: string, paid: boolean, notify: Notify = notifyBillChanged) {
+  return withParticipant(
+    billId,
+    token,
+    async (p) => {
+      if (!p.isHost && p.id !== participantId) throw new NotAllowedError('Kamu cuma bisa menandai bagianmu sendiri')
+      await setPaid(billId, participantId, paid)
+    },
+    notify,
+  )
 }

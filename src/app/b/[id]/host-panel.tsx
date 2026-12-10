@@ -1,8 +1,71 @@
 'use client'
 
+import { useState, useTransition } from 'react'
+import { CopyButton } from '@/app/_components/copy-button'
 import type { PublicBillState } from '@/lib/public-state'
+import { claimRestAction, lockAction } from './actions'
 
-// Filled in by Task 9 (lock, claim the rest).
-export function HostPanel(_: { billId: string; state: PublicBillState; onChanged: () => Promise<void>; onUnclaimed: () => void }) {
-  return null
+export function HostPanel({ billId, state, onChanged, onUnclaimed }: { billId: string; state: PublicBillState; onChanged: () => Promise<void>; onUnclaimed: () => void }) {
+  const [message, setMessage] = useState<string | null>(null)
+  const [pending, startTransition] = useTransition()
+  const url = () => `${location.origin}/b/${billId}`
+  const invite = () => `Patungan ${state.merchant ?? 'kita'}: tap yang kamu makan di sini ${url()}`
+  const open = state.preview.unclaimed.length
+
+  return (
+    <section className="flex flex-col gap-3 rounded-xl border-2 border-ink bg-paper p-4" aria-labelledby="host-title">
+      <h2 id="host-title" className="text-lg font-extrabold">
+        Kamu yang nalangin
+      </h2>
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          className="h-12 rounded-xl bg-lunas font-bold text-paper"
+          onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(invite())}`, '_blank', 'noopener')}
+        >
+          Kirim ke WA
+        </button>
+        <CopyButton text={url} label="Salin link" />
+      </div>
+      <p className="text-sm text-mute">{open === 0 ? 'Semua item sudah ada yang punya.' : `${open} item belum ada yang klaim.`}</p>
+      {message && (
+        <p role="alert" className="text-sambal">
+          {message}
+        </p>
+      )}
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          disabled={pending || open === 0}
+          className="h-12 rounded-xl border-2 border-ink font-bold disabled:opacity-40"
+          onClick={() =>
+            startTransition(async () => {
+              const res = await claimRestAction(billId)
+              setMessage(res.ok ? null : res.message)
+              await onChanged()
+            })
+          }
+        >
+          Sisanya punyaku
+        </button>
+        <button
+          type="button"
+          disabled={pending}
+          className="h-12 rounded-xl bg-ink font-bold text-paper disabled:opacity-40"
+          onClick={() =>
+            startTransition(async () => {
+              const res = await lockAction(billId)
+              if (!res.ok) {
+                setMessage(res.message)
+                onUnclaimed()
+              }
+              await onChanged()
+            })
+          }
+        >
+          Kunci & hitung
+        </button>
+      </div>
+    </section>
+  )
 }

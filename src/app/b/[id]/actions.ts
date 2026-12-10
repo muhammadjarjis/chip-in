@@ -1,7 +1,7 @@
 'use server'
 
 import { ClaimTakenError, BillLockedError, NotAllowedError, joinBill, rejoinAs, setShared, toggleClaim } from '@/db/bills'
-import { withParticipant } from '@/lib/bill-commands'
+import { claimRestAs, lockAs, setPaidAs, withParticipant } from '@/lib/bill-commands'
 import { notifyBillChanged } from '@/lib/realtime/server'
 import { participantToken, setParticipantCookie } from '@/lib/session'
 
@@ -38,4 +38,22 @@ export async function toggleClaimAction(billId: string, itemId: string, unitInde
 
 export async function setSharedAction(billId: string, itemId: string, shared: boolean) {
   return run(async () => withParticipant(billId, await participantToken(billId), () => setShared(billId, itemId, shared)))
+}
+
+export async function lockAction(billId: string): Promise<ActionResult & { unclaimed?: number }> {
+  try {
+    const res = await lockAs(billId, await participantToken(billId))
+    return res.ok ? { ok: true } : { ok: false, message: `Masih ada ${res.unclaimed.length} item yang belum diklaim.`, unclaimed: res.unclaimed.length }
+  } catch (e) {
+    if (e instanceof NotAllowedError || e instanceof BillLockedError) return { ok: false, message: e.message }
+    throw e
+  }
+}
+
+export async function claimRestAction(billId: string) {
+  return run(async () => claimRestAs(billId, await participantToken(billId)))
+}
+
+export async function setPaidAction(billId: string, participantId: string, paid: boolean) {
+  return run(async () => setPaidAs(billId, await participantToken(billId), participantId, paid))
 }
