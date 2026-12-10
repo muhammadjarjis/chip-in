@@ -1,0 +1,41 @@
+'use server'
+
+import { ClaimTakenError, BillLockedError, NotAllowedError, joinBill, rejoinAs, setShared, toggleClaim } from '@/db/bills'
+import { withParticipant } from '@/lib/bill-commands'
+import { notifyBillChanged } from '@/lib/realtime/server'
+import { participantToken, setParticipantCookie } from '@/lib/session'
+
+export type ActionResult = { ok: true } | { ok: false; message: string }
+
+async function run(fn: () => Promise<unknown>): Promise<ActionResult> {
+  try {
+    await fn()
+    return { ok: true }
+  } catch (e) {
+    if (e instanceof ClaimTakenError || e instanceof BillLockedError || e instanceof NotAllowedError) return { ok: false, message: e.message }
+    throw e
+  }
+}
+
+export async function joinAction(billId: string, name: string) {
+  return run(async () => {
+    const { token } = await joinBill(billId, name)
+    await setParticipantCookie(billId, token)
+    await notifyBillChanged(billId)
+  })
+}
+
+export async function rejoinAction(billId: string, participantId: string) {
+  return run(async () => {
+    const { token } = await rejoinAs(billId, participantId)
+    await setParticipantCookie(billId, token)
+  })
+}
+
+export async function toggleClaimAction(billId: string, itemId: string, unitIndex: number) {
+  return run(async () => withParticipant(billId, await participantToken(billId), (p) => toggleClaim(billId, p.id, itemId, unitIndex)))
+}
+
+export async function setSharedAction(billId: string, itemId: string, shared: boolean) {
+  return run(async () => withParticipant(billId, await participantToken(billId), () => setShared(billId, itemId, shared)))
+}

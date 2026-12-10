@@ -9,11 +9,15 @@ export async function setParticipantCookie(billId: string, token: string) {
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
     maxAge: 60 * 60 * 24 * 30,
-    path: `/b/${billId}`,
+    path: '/',
   })
 }
 
+export async function participantToken(billId: string) {
+  return (await cookies()).get(name(billId))?.value
+}
+
 export async function currentParticipant(billId: string) {
-  const token = (await cookies()).get(name(billId))?.value
+  const token = await participantToken(billId)
   return token ? participantFromToken(billId, token) : null
 }
