@@ -75,7 +75,7 @@ export function Breakdown({ state, me, billId, onChanged }: { state: PublicBillS
                     aria-pressed={p.paidAt !== null}
                     aria-label={`${p.name} ${p.paidAt ? 'lunas' : 'belum bayar'}`}
                     onClick={() => togglePaid(p.id, p.paidAt === null)}
-                    className={`w-20 rounded-full px-2 py-1 text-sm font-bold ${p.paidAt ? 'bg-lunas text-paper' : 'border-2 border-rule'}`}
+                    className={`min-h-10 w-20 rounded-full px-2 text-sm font-bold ${p.paidAt ? 'bg-lunas text-paper' : 'border-2 border-rule'}`}
                   >
                     {p.paidAt ? 'Lunas' : 'Belum'}
                   </button>

@@ -58,3 +58,10 @@ html {
     transition-duration: 0.01ms !important;
   }
 }
+
+@layer base {
+  h1, h2 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button:not(:disabled) { transition-property: scale; transition-duration: 120ms; }
+  button:not(:disabled):active { scale: 0.97; }
+}
