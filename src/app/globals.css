@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+/*
+  Patungan tokens.
+  The receipt is the hero: white thermal paper on a pandan-green ground,
+  ink-black actions, and each friend's claims as a colored stamp.
+*/
+@theme {
+  --color-ground: #dcebe2;
+  --color-paper: #ffffff;
+  --color-ink: #14201b;
+  --color-mute: #4f6158;
+  --color-rule: #c9d6cf;
+  --color-sambal: #c4321b;
+  --color-lunas: #11734a;
+
+  --color-stamp-1: #f0702c;
+  --color-stamp-2: #2f6fe8;
+  --color-stamp-3: #a347d6;
+  --color-stamp-4: #0f9a62;
+  --color-stamp-5: #c99400;
+  --color-stamp-6: #d93d76;
+
+  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+html {
+  background: var(--color-ground);
+  color: var(--color-ink);
+}
+
+/* Torn thermal-paper edges, top and bottom. */
+.receipt {
+  --tooth: 10px;
+  background: var(--color-paper);
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) 51% repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--tooth) 51% repeat-x;
+  padding-block: calc(var(--tooth) + 1rem);
+}
+
+.leader {
+  flex: 1;
+  border-bottom: 1.5px dotted var(--color-rule);
+  translate: 0 -0.3em;
+  min-width: 1rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-stamp-2);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@layer base {
+  h1, h2 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button:not(:disabled) { transition-property: scale; transition-duration: 120ms; }
+  button:not(:disabled):active { scale: 0.97; }
+}

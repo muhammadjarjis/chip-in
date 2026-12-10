@@ -1,0 +1,20 @@
+{
+  "source": "online",
+  "platform": "gofood",
+  "merchant": "Soto SSB Hj. Hesti",
+  "items": [
+    { "name": "Paket Soto Ayam Kampung + Nasi", "qty": 1, "unitPrice": 21500, "lineTotal": 21500 },
+    { "name": "Tahu Isi", "qty": 1, "unitPrice": 3500, "lineTotal": 3500 },
+    { "name": "Tahu Goreng", "qty": 1, "unitPrice": 3000, "lineTotal": 3000 },
+    { "name": "Bakwan", "qty": 1, "unitPrice": 3500, "lineTotal": 3500 },
+    { "name": "Tahu Bakso", "qty": 1, "unitPrice": 7000, "lineTotal": 7000 },
+    { "name": "Teh Manis Dingin", "qty": 1, "unitPrice": 7500, "lineTotal": 7500 }
+  ],
+  "subtotal": 46000,
+  "adjustments": [
+    { "kind": "delivery", "label": "Biaya penanganan dan pengiriman", "amount": 18500, "included": false },
+    { "kind": "delivery_discount", "label": "Diskon ongkir", "amount": -18499, "included": false },
+    { "kind": "discount", "label": "Diskon makanan", "amount": -13501, "included": false }
+  ],
+  "totalPaid": 32500
+}
