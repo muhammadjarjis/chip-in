@@ -43,3 +43,7 @@ next-env.d.ts
 eval/private/
 !.env.example
 .pglite/
+.pglite-e2e/
+test-results/
+playwright-report/
+.lighthouseci/
