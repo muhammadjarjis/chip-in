@@ -34,8 +34,9 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      # Ubuntu runners block Chrome's user-namespace sandbox (AppArmor); the runner is throwaway and loads only this app.
       - name: Lighthouse CI
-        run: CHROME_PATH=$(node -e "console.log(require('@playwright/test').chromium.executablePath())") npx lhci autorun
+        run: CHROME_PATH=$(node -e "console.log(require('@playwright/test').chromium.executablePath())") npx lhci autorun --collect.settings.chromeFlags="--no-sandbox"
       - uses: actions/upload-artifact@v4
         if: failure()
         with: { name: e2e-report, path: "test-results\n.lighthouseci" }
