@@ -25,7 +25,11 @@ test('tiga HP: klaim realtime, kunci, dan tandai lunas', async ({ browser, baseU
   await expect(b.getByText('Rp7.065').first()).toBeVisible()
 
   await b.getByRole('button', { name: 'Aku udah bayar' }).click()
+  await expect(b.getByRole('button', { name: 'Menunggu konfirmasi penalang' })).toBeVisible()
+  // The host sees the claim live and confirms it; only then is B paid.
+  await host.getByRole('button', { name: 'Terima bayar B' }).click()
   await expect(host.getByRole('button', { name: 'B lunas' })).toBeVisible()
+  await expect(b.getByRole('button', { name: 'Lunas' })).toBeVisible()
 })
 
 test('link penalang memulihkan kontrol penalang di HP lain', async ({ browser, baseURL }) => {

@@ -1,4 +1,4 @@
-import { claimAllUnclaimed, lockBill, NotAllowedError, participantFromToken, setPaid } from '@/db/bills'
+import { claimAllUnclaimed, claimPaid, lockBill, NotAllowedError, participantFromToken, setPaid } from '@/db/bills'
 import { notifyBillChanged } from './realtime/server'
 
 type Participant = { id: string; isHost: boolean }
@@ -35,11 +35,7 @@ export function setPaidAs(billId: string, token: string | undefined, participant
   return withParticipant(
     billId,
     token,
-    async (p) => {
-      if (!p.isHost && p.id !== participantId) throw new NotAllowedError('Kamu cuma bisa menandai bagianmu sendiri')
-      if (!p.isHost && !paid) throw new NotAllowedError('Cuma penalang yang bisa membatalkan lunas')
-      await setPaid(billId, participantId, paid)
-    },
+    async (p) => (hostOnly(p), setPaid(billId, participantId, paid)),
     notify,
   )
 }
@@ -48,4 +44,17 @@ export function setPaidAs(billId: string, token: string | undefined, participant
 export async function isHostToken(billId: string, token: string) {
   const p = await participantFromToken(billId, token)
   return p?.isHost === true
+}
+
+/** A participant says they transferred; the host still has to confirm before it counts as paid. */
+export function claimPaidAs(billId: string, token: string | undefined, notify: Notify = notifyBillChanged) {
+  return withParticipant(
+    billId,
+    token,
+    async (p) => {
+      if (p.isHost) throw new NotAllowedError('Penalang tidak perlu bayar ke dirinya sendiri')
+      await claimPaid(billId, p.id)
+    },
+    notify,
+  )
 }

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import type { PublicBillState } from './public-state'
 import { reminderText, summaryText } from './share-text'
 
-const state = (paid: Record<string, boolean> = {}): PublicBillState => ({
+const state = (paid: Record<string, boolean> = {}, claimed: Record<string, boolean> = {}): PublicBillState => ({
   id: 'abc',
   merchant: 'Soto SSB Hj. Hesti',
   source: 'online',
@@ -14,9 +14,9 @@ const state = (paid: Record<string, boolean> = {}): PublicBillState => ({
   adjustments: [],
   claims: [],
   participants: [
-    { id: 'c', name: 'C', isHost: true, paidAt: null, amountDue: 4946 },
-    { id: 'a', name: 'A', isHost: false, paidAt: paid.a ? '2026-12-10T12:05:00.000Z' : null, amountDue: 20489 },
-    { id: 'b', name: 'B', isHost: false, paidAt: paid.b ? '2026-12-10T12:05:00.000Z' : null, amountDue: 7065 },
+    { id: 'c', name: 'C', isHost: true, paidAt: null, claimedPaidAt: null, amountDue: 4946 },
+    { id: 'a', name: 'A', isHost: false, paidAt: paid.a ? '2026-12-10T12:05:00.000Z' : null, claimedPaidAt: claimed.a ? '2026-12-10T12:04:00.000Z' : null, amountDue: 20489 },
+    { id: 'b', name: 'B', isHost: false, paidAt: paid.b ? '2026-12-10T12:05:00.000Z' : null, claimedPaidAt: claimed.b ? '2026-12-10T12:04:00.000Z' : null, amountDue: 7065 },
   ],
   preview: { shares: {}, menu: {}, unclaimed: [] },
 })
@@ -48,5 +48,11 @@ describe('reminderText', () => {
   })
   test('semua lunas', () => {
     expect(reminderText(state({ a: true, b: true }), url)).toContain('Semua udah lunas')
+  })
+  test('yang sudah bilang bayar tidak ditagih lagi, tapi ditandai menunggu dicek', () => {
+    const t = reminderText(state({}, { a: true }), url)
+    expect(t).not.toContain('- A Rp20.489')
+    expect(t).toContain('- B Rp7.065')
+    expect(t).toContain('Menunggu dicek penalang: A')
   })
 })
