@@ -29,3 +29,11 @@ export function reminderText(s: PublicBillState, url: string) {
     .filter((l) => l !== null)
     .join('\n')
 }
+
+/** The line under the merchant in a link preview. No names or per-person amounts. */
+export function previewLine(s: Pick<PublicBillState, 'totalPaid' | 'participants' | 'lockedAt'>) {
+  const base = `Total ${rupiah(s.totalPaid)}, ${s.participants.length} orang`
+  if (!s.lockedAt) return base
+  const payers = s.participants.filter((p) => !p.isHost)
+  return `${base}, ${payers.filter((p) => p.paidAt).length}/${payers.length} lunas`
+}

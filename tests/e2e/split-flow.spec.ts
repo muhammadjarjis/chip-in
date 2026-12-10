@@ -43,3 +43,13 @@ test('link penalang memulihkan kontrol penalang di HP lain', async ({ browser, b
   await other.goto(`${path}/penalang/${token}`)
   await expect(other.getByRole('heading', { name: 'Kamu yang nalangin' })).toBeVisible()
 })
+
+test('kunci ditolak: porsi yang belum diambil ditandai dengan teks, bukan cuma warna', async ({ browser, baseURL }) => {
+  const host = await newPhone(browser, baseURL)
+  await createBill(host, 'C')
+  await unit(host, 'Bakwan').click()
+  await host.getByRole('button', { name: 'Kunci & hitung' }).click()
+  await expect(host.getByText('Masih ada 5 porsi yang belum diambil.')).toBeVisible()
+  await expect(host.getByText('Belum ada yang ambil', { exact: true })).toHaveCount(5)
+  await expect(unit(host, 'Bakwan')).not.toContainText('Belum ada yang ambil')
+})

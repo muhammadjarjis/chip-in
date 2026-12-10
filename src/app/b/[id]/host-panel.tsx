@@ -45,7 +45,7 @@ export function HostPanel({
           <CopyButton text={() => `${location.origin}${hostPath}`} label="Salin link penalang" />
         </div>
       )}
-      <p className="text-sm text-mute">{open === 0 ? 'Semua item sudah ada yang punya.' : `${open} item belum ada yang klaim.`}</p>
+      <p className="text-sm text-mute">{open === 0 ? 'Semua item sudah ada yang punya.' : `${open} porsi belum ada yang ambil.`}</p>
       {message && (
         <p role="alert" className="text-sambal">
           {message}

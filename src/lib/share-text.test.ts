@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import type { PublicBillState } from './public-state'
-import { reminderText, summaryText } from './share-text'
+import { previewLine, reminderText, summaryText } from './share-text'
 
 const state = (paid: Record<string, boolean> = {}, claimed: Record<string, boolean> = {}): PublicBillState => ({
   id: 'abc',
@@ -54,5 +54,14 @@ describe('reminderText', () => {
     expect(t).not.toContain('- A Rp20.489')
     expect(t).toContain('- B Rp7.065')
     expect(t).toContain('Menunggu dicek penalang: A')
+  })
+})
+
+describe('previewLine', () => {
+  test('sebelum dikunci: total dan jumlah orang saja', () => {
+    expect(previewLine({ ...state(), lockedAt: null })).toBe('Total Rp32.500, 3 orang')
+  })
+  test('sesudah dikunci: berapa dari yang patungan sudah lunas, penalang tidak dihitung', () => {
+    expect(previewLine(state({ a: true }))).toBe('Total Rp32.500, 3 orang, 1/2 lunas')
   })
 })

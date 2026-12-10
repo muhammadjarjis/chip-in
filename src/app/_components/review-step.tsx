@@ -5,17 +5,7 @@ import { validateReceipt } from '@/lib/receipt/validate'
 import { rupiah } from '@/lib/format'
 import { inputClass, MoneyInput } from './fields'
 
-type Adj = ParsedReceipt['adjustments'][number]
-const KINDS: { value: Adj['kind']; label: string }[] = [
-  { value: 'tax', label: 'Pajak' },
-  { value: 'service', label: 'Service' },
-  { value: 'delivery', label: 'Ongkir / biaya kirim' },
-  { value: 'delivery_discount', label: 'Diskon ongkir' },
-  { value: 'discount', label: 'Diskon' },
-  { value: 'other_fee', label: 'Biaya lain' },
-  { value: 'rounding', label: 'Pembulatan' },
-]
-const isDiscount = (k: Adj['kind']) => k === 'discount' || k === 'delivery_discount'
+import { ADJUSTMENT_KINDS, canBeIncluded, isDiscount, withKind, type Adjustment as Adj } from '@/lib/receipt/edit'
 
 export function ReviewStep({
   receipt,
@@ -113,12 +103,9 @@ export function ReviewStep({
               aria-label={`Jenis biaya ${i + 1}`}
               className={inputClass}
               value={a.kind}
-              onChange={(e) => {
-                const kind = e.target.value as Adj['kind']
-                setAdj(i, { kind, amount: isDiscount(kind) ? -Math.abs(a.amount) : a.amount })
-              }}
+              onChange={(e) => setAdj(i, withKind(a, e.target.value as Adj['kind']))}
             >
-              {KINDS.map((k) => (
+              {ADJUSTMENT_KINDS.map((k) => (
                 <option key={k.value} value={k.value}>
                   {k.label}
                 </option>
@@ -128,7 +115,12 @@ export function ReviewStep({
             <button type="button" aria-label={`Hapus biaya ${i + 1}`} className="size-11 rounded-lg text-xl text-mute" onClick={() => set({ adjustments: receipt.adjustments.filter((_, j) => j !== i) })}>
               ×
             </button>
-            {a.included && <p className="col-span-3 -mt-1 text-sm text-mute">Sudah termasuk di harga menu, tidak ditambahkan lagi.</p>}
+            {canBeIncluded(a.kind) && (
+              <label className="col-span-3 -mt-1 flex min-h-10 items-center gap-2 text-sm text-mute">
+                <input type="checkbox" className="size-5 accent-ink" checked={a.included} onChange={(e) => setAdj(i, { included: e.target.checked })} />
+                Sudah termasuk di harga menu, tidak ditambahkan lagi
+              </label>
+            )}
           </div>
         ))}
         <button
@@ -141,8 +133,15 @@ export function ReviewStep({
       </div>
 
       <label className="flex flex-col gap-1 font-semibold">
+        <span>
+          Subtotal di struk <span className="font-normal text-mute">Kosongkan kalau tidak tertulis.</span>
+        </span>
+        <MoneyInput value={receipt.subtotal ?? 0} onValue={(n) => set({ subtotal: n === 0 ? null : Math.abs(n) })} />
+      </label>
+
+      <label className="flex flex-col gap-1 font-semibold">
         Total yang dibayar
-        <MoneyInput value={receipt.totalPaid} onValue={(n) => set({ totalPaid: Math.abs(n), subtotal: null })} />
+        <MoneyInput value={receipt.totalPaid} onValue={(n) => set({ totalPaid: Math.abs(n) })} />
       </label>
 
       {issues.length > 0 && (

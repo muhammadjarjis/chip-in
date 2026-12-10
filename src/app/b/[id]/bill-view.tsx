@@ -150,6 +150,7 @@ export function BillView({ billId, initial, me, hostPath }: { billId: string; in
                         </span>
                       </Line>
                       {item.shared && <span className="text-xs text-mute">makan bareng, dibagi rata</span>}
+                      {open && showUnclaimed && <span className="text-xs font-semibold text-sambal">Belum ada yang ambil</span>}
                     </button>
                     {me && unit === item.qty - 1 && (item.shared || claims.some((c) => c.itemId === item.id && c.participantId === me.id)) && (
                       <button
