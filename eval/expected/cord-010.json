@@ -1,0 +1,16 @@
+{
+  "source": "paper",
+  "platform": null,
+  "merchant": null,
+  "items": [
+    {
+      "name": "CINNAMON SUGAR",
+      "qty": 1,
+      "unitPrice": 17000,
+      "lineTotal": 17000
+    }
+  ],
+  "subtotal": 17000,
+  "adjustments": [],
+  "totalPaid": 17000
+}

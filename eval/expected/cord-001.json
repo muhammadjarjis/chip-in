@@ -1,0 +1,28 @@
+{
+  "source": "paper",
+  "platform": null,
+  "merchant": null,
+  "items": [
+    {
+      "name": "J.STB PROMO",
+      "qty": 1,
+      "unitPrice": 17500,
+      "lineTotal": 17500
+    },
+    {
+      "name": "Y.B.BAT",
+      "qty": 1,
+      "unitPrice": 46000,
+      "lineTotal": 46000
+    },
+    {
+      "name": "Y.BASO PROM",
+      "qty": 1,
+      "unitPrice": 27500,
+      "lineTotal": 27500
+    }
+  ],
+  "subtotal": null,
+  "adjustments": [],
+  "totalPaid": 91000
+}

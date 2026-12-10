@@ -1,0 +1,46 @@
+{
+  "source": "paper",
+  "platform": null,
+  "merchant": null,
+  "items": [
+    {
+      "name": "RedVelvet Cheese Slc",
+      "qty": 1,
+      "unitPrice": 38000,
+      "lineTotal": 38000
+    },
+    {
+      "name": "Chicken Baked Rice",
+      "qty": 1,
+      "unitPrice": 55000,
+      "lineTotal": 55000
+    },
+    {
+      "name": "Fish n Chips",
+      "qty": 1,
+      "unitPrice": 65000,
+      "lineTotal": 65000
+    },
+    {
+      "name": "Mushroom Soup",
+      "qty": 1,
+      "unitPrice": 35000,
+      "lineTotal": 35000
+    },
+    {
+      "name": "Chamomile",
+      "qty": 1,
+      "unitPrice": 25000,
+      "lineTotal": 25000
+    },
+    {
+      "name": "Iced Tea",
+      "qty": 1,
+      "unitPrice": 20000,
+      "lineTotal": 20000
+    }
+  ],
+  "subtotal": 238000,
+  "adjustments": [],
+  "totalPaid": 281435
+}

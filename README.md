@@ -43,15 +43,16 @@ Untuk pesanan online ada opsi **ongkir dibagi rata**: ongkir bersih dibagi sama 
 
 Model utama `google/gemini-2.5-flash-lite`, dengan cadangan `meta/muse-ember`, keduanya lewat Vercel AI Gateway. Di Vercel, Gateway diakses lewat OIDC, jadi tidak ada API key yang disimpan. Cadangan dipanggil hanya kalau hasil model utama gagal cek aritmetika, dan hasilnya dipakai hanya bila masalahnya lebih sedikit.
 
-Eval awal pada satu invoice GoFood (`npm run eval`, kurs Rp18.364 per USD):
+Eval pada 41 struk: 40 struk toko dan kafe Indonesia dari dataset [CORD v2](https://huggingface.co/datasets/naver-clova-ix/cord-v2) (Naver Clova, CC BY 4.0) dan 1 invoice GoFood (`npm run eval`, kurs Rp18.364 per USD):
 
 | Model | Total cocok | Item benar | Latensi | Biaya per struk |
 |---|---:|---:|---:|---:|
-| `google/gemini-2.5-flash-lite` | 100% | 100% | 3,4 dtk | Rp6,6 |
-| `meta/muse-ember` | 100% | 100% | 6,6 dtk | Rp23,3 |
-| `google/gemini-2.5-flash` | 100% | 100% | 27,8 dtk | Rp281,8 |
+| `google/gemini-2.5-flash-lite` | 83% | 77% | 6,0 dtk | Rp4,8 |
+| `meta/muse-ember` | 95% | 85% | 19,8 dtk | Rp17,1 |
 
-Satu struk belum cukup untuk memilih model dengan yakin. Targetnya 30–40 struk, separuh struk kertas, separuh pesanan online.
+- Hampir semua total yang meleset di `gemini-2.5-flash-lite` terjadi karena uang tunai yang diserahkan (misalnya Rp50.000) terbaca sebagai total. Cek aritmetika menandai kasus ini, lalu model cadangan dipanggil dan host melihat peringatan di langkah review.
+- "Item benar" dihitung ketat: nama, qty, dan harga harus sama persis dengan struk. Beda satu huruf, misalnya "CHOCO CUS ARD" yang dibaca "CHOCO CUSTARD", tetap dihitung salah.
+- Belum ada struk GrabFood dan ShopeeFood di eval.
 
 ## Stack
 

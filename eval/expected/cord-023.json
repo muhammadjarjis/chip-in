@@ -1,0 +1,22 @@
+{
+  "source": "paper",
+  "platform": null,
+  "merchant": null,
+  "items": [
+    {
+      "name": "TWIST DONUT",
+      "qty": 6,
+      "unitPrice": 9000,
+      "lineTotal": 54000
+    },
+    {
+      "name": "REDBEAN BREAD",
+      "qty": 1,
+      "unitPrice": 9000,
+      "lineTotal": 9000
+    }
+  ],
+  "subtotal": null,
+  "adjustments": [],
+  "totalPaid": 63000
+}

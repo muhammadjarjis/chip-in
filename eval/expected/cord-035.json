@@ -1,0 +1,34 @@
+{
+  "source": "paper",
+  "platform": null,
+  "merchant": null,
+  "items": [
+    {
+      "name": "TWIST DONUT",
+      "qty": 2,
+      "unitPrice": 9000,
+      "lineTotal": 18000
+    },
+    {
+      "name": "BANANA DONUT",
+      "qty": 1,
+      "unitPrice": 11000,
+      "lineTotal": 11000
+    },
+    {
+      "name": "CREAMCHEESE BREAD",
+      "qty": 1,
+      "unitPrice": 13000,
+      "lineTotal": 13000
+    },
+    {
+      "name": "FRANKFRUT SAUSAGE ROLL",
+      "qty": 1,
+      "unitPrice": 12000,
+      "lineTotal": 12000
+    }
+  ],
+  "subtotal": null,
+  "adjustments": [],
+  "totalPaid": 54000
+}

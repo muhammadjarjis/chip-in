@@ -1,0 +1,40 @@
+{
+  "source": "paper",
+  "platform": null,
+  "merchant": null,
+  "items": [
+    {
+      "name": "cashew nuts chkn",
+      "qty": 1,
+      "unitPrice": 64500,
+      "lineTotal": 64500
+    },
+    {
+      "name": "garlic pepper beef",
+      "qty": 1,
+      "unitPrice": 79500,
+      "lineTotal": 79500
+    },
+    {
+      "name": "red curry beef",
+      "qty": 1,
+      "unitPrice": 69500,
+      "lineTotal": 69500
+    },
+    {
+      "name": "phad thai",
+      "qty": 1,
+      "unitPrice": 64500,
+      "lineTotal": 64500
+    },
+    {
+      "name": "steamed rice",
+      "qty": 4,
+      "unitPrice": 11900,
+      "lineTotal": 47600
+    }
+  ],
+  "subtotal": 325600,
+  "adjustments": [],
+  "totalPaid": 377859
+}

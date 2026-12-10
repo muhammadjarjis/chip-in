@@ -1,0 +1,22 @@
+{
+  "source": "paper",
+  "platform": null,
+  "merchant": null,
+  "items": [
+    {
+      "name": "BASO KUAH",
+      "qty": 1,
+      "unitPrice": 43636,
+      "lineTotal": 43636
+    },
+    {
+      "name": "A.MINERAL GELAS",
+      "qty": 1,
+      "unitPrice": 3000,
+      "lineTotal": 3000
+    }
+  ],
+  "subtotal": null,
+  "adjustments": [],
+  "totalPaid": 51300
+}

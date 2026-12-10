@@ -1,0 +1,34 @@
+{
+  "source": "paper",
+  "platform": null,
+  "merchant": null,
+  "items": [
+    {
+      "name": "Lemon Tea (L).",
+      "qty": 1,
+      "unitPrice": 25000,
+      "lineTotal": 25000
+    },
+    {
+      "name": "Mike & Ike Original",
+      "qty": 1,
+      "unitPrice": 28000,
+      "lineTotal": 28000
+    },
+    {
+      "name": "Mike & Berry",
+      "qty": 1,
+      "unitPrice": 28000,
+      "lineTotal": 28000
+    },
+    {
+      "name": "Roti Keju Manis.",
+      "qty": 1,
+      "unitPrice": 7000,
+      "lineTotal": 7000
+    }
+  ],
+  "subtotal": null,
+  "adjustments": [],
+  "totalPaid": 88000
+}

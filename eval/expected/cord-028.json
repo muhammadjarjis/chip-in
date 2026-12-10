@@ -1,0 +1,28 @@
+{
+  "source": "paper",
+  "platform": null,
+  "merchant": null,
+  "items": [
+    {
+      "name": "SAMGYOPSAL",
+      "qty": 2,
+      "unitPrice": 97000,
+      "lineTotal": 194000
+    },
+    {
+      "name": "SUL LUNG TANG",
+      "qty": 1,
+      "unitPrice": 75000,
+      "lineTotal": 75000
+    },
+    {
+      "name": "MAKOLI",
+      "qty": 1,
+      "unitPrice": 100000,
+      "lineTotal": 100000
+    }
+  ],
+  "subtotal": 369000,
+  "adjustments": [],
+  "totalPaid": 426195
+}

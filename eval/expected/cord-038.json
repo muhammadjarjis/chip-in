@@ -1,0 +1,64 @@
+{
+  "source": "paper",
+  "platform": null,
+  "merchant": null,
+  "items": [
+    {
+      "name": "XLB Org Pork 10x",
+      "qty": 1,
+      "unitPrice": 78000,
+      "lineTotal": 78000
+    },
+    {
+      "name": "Sicito Babi",
+      "qty": 1,
+      "unitPrice": 65000,
+      "lineTotal": 65000
+    },
+    {
+      "name": "Hotplate Tahu",
+      "qty": 1,
+      "unitPrice": 58000,
+      "lineTotal": 58000
+    },
+    {
+      "name": "DF Fish Fillet Garlc",
+      "qty": 1,
+      "unitPrice": 108000,
+      "lineTotal": 108000
+    },
+    {
+      "name": "LM Pork Belly",
+      "qty": 1,
+      "unitPrice": 88000,
+      "lineTotal": 88000
+    },
+    {
+      "name": "Siew Mai",
+      "qty": 1,
+      "unitPrice": 38800,
+      "lineTotal": 38800
+    },
+    {
+      "name": "Kwan Yin Cup",
+      "qty": 5,
+      "unitPrice": 10000,
+      "lineTotal": 50000
+    },
+    {
+      "name": "Herbal Jelly",
+      "qty": 1,
+      "unitPrice": 38000,
+      "lineTotal": 38000
+    },
+    {
+      "name": "Onde-Onde",
+      "qty": 1,
+      "unitPrice": 38000,
+      "lineTotal": 38000
+    }
+  ],
+  "subtotal": 561800,
+  "adjustments": [],
+  "totalPaid": 664329
+}
