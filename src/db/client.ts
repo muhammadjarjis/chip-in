@@ -1,3 +1,5 @@
+import { PGlite } from '@electric-sql/pglite'
+import { drizzle as drizzlePglite } from 'drizzle-orm/pglite'
 import { drizzle } from 'drizzle-orm/postgres-js'
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core'
 import postgres from 'postgres'
@@ -11,7 +13,10 @@ export function getDb(): Db {
   if (!db) {
     const url = process.env.DATABASE_URL
     if (!url) throw new Error('DATABASE_URL belum di-set')
-    db = drizzle(postgres(url, { prepare: false }), { schema }) as unknown as Db
+    // Local dev and local E2E run on an embedded Postgres file (`pglite:./.pglite`); production uses Supabase.
+    db = (url.startsWith('pglite:')
+      ? drizzlePglite(new PGlite(url.slice('pglite:'.length)), { schema })
+      : drizzle(postgres(url, { prepare: false }), { schema })) as unknown as Db
   }
   return db
 }
