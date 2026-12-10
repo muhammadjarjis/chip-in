@@ -44,12 +44,13 @@ export function Breakdown({ state, me, billId, onChanged }: { state: PublicBillS
           )}
           <button
             type="button"
-            disabled={pending}
+            // Only the host can undo a paid mark, so a paid participant just sees the status.
+            disabled={pending || mine.paidAt !== null}
             aria-pressed={mine.paidAt !== null}
-            onClick={() => togglePaid(mine.id, mine.paidAt === null)}
-            className={`h-14 rounded-xl text-lg font-bold ${mine.paidAt ? 'bg-lunas text-paper' : 'bg-ink text-paper'}`}
+            onClick={() => togglePaid(mine.id, true)}
+            className={`h-14 rounded-xl text-lg font-bold text-paper ${mine.paidAt ? 'bg-lunas' : 'bg-ink disabled:opacity-60'}`}
           >
-            {mine.paidAt ? 'Lunas. Batalkan?' : 'Aku udah bayar'}
+            {mine.paidAt ? 'Lunas' : pending ? 'Menyimpan…' : 'Aku udah bayar'}
           </button>
         </section>
       )}
@@ -73,6 +74,7 @@ export function Breakdown({ state, me, billId, onChanged }: { state: PublicBillS
                     type="button"
                     disabled={pending}
                     aria-pressed={p.paidAt !== null}
+                    aria-busy={pending}
                     aria-label={`${p.name} ${p.paidAt ? 'lunas' : 'belum bayar'}`}
                     onClick={() => togglePaid(p.id, p.paidAt === null)}
                     className={`min-h-10 w-20 rounded-full px-2 text-sm font-bold ${p.paidAt ? 'bg-lunas text-paper' : 'border-2 border-rule'}`}

@@ -64,7 +64,7 @@ export function HostPanel({
             })
           }
         >
-          Sisanya punyaku
+          {pending ? 'Menyimpan…' : 'Sisanya punyaku'}
         </button>
         <button
           type="button"
@@ -81,7 +81,7 @@ export function HostPanel({
             })
           }
         >
-          Kunci & hitung
+          {pending ? 'Menghitung…' : 'Kunci & hitung'}
         </button>
       </div>
     </section>

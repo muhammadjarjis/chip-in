@@ -65,3 +65,8 @@ html {
   button:not(:disabled) { transition-property: scale; transition-duration: 120ms; }
   button:not(:disabled):active { scale: 0.97; }
 }
+
+@layer base {
+  button:disabled { cursor: default; }
+  button[aria-busy='true'] { opacity: 0.6; }
+}
